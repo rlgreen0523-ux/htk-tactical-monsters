@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTK Tactical Monster — 12 Week Protocol</title>
+<style>
+:root {
+  --black: #0A0A0A;
+  --dark: #111111;
+  --card: #1A1A1A;
+  --card2: #222222;
+  --border: #2A2A2A;
+  --crimson: #C01C2C;
+  --crimson-dark: #8B0000;
+  --crimson-light: #E02030;
+  --white: #F0F0F0;
+  --gray: #888888;
+  --gray-light: #AAAAAA;
+  --gold: #B8960C;
+  --green: #16A34A;
+  --orange: #EA580C;
+  --yellow: #CA8A04;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+/* HEADER */
+.app-header {
+  background: #0D0D0D;
+  border-bottom: 3px solid var(--crimson);
+  padding: 14px 16px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 4px 24px rgba(192,28,44,0.25);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.app-title {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.app-title span { color: var(--crimson); }
+.phase-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  padding: 3px 10px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  background: var(--crimson);
+  color: var(--white);
+}
+
+/* WEEK SELECTOR */
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.week-label { font-size: 10px; color: var(--gray); letter-spacing: 1px; margin-right: 4px; text-transform: uppercase; }
+.week-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--dark);
+  color: var(--gray);
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.week-dot:hover { border-color: var(--crimson); color: var(--white); }
+.week-dot.active { background: var(--crimson); border-color: var(--crimson); color: var(--white); }
+.week-dot.vol { border-color: #C01C2C44; }
+.week-dot.str { border-color: #8B000044; }
+.week-dot.hyt { border-color: #A0102044; }
+.week-dot.active.vol { background: #C01C2C; border-color: #C01C2C; }
+.week-dot.active.str { background: #8B0000; border-color: #8B0000; }
+.week-dot.active.hyt { background: #A01020; border-color: #A01020; }
+
+/* NAV */
+.nav-bar {
+  display: flex;
+  background: var(--dark);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+.nav-tab {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gray);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.nav-tab:hover { color: var(--white); }
+.nav-tab.active { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+/* MAIN CONTENT */
+.main { padding: 12px; }
+
+/* PHASE INFO BANNER */
+.phase-banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--crimson);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.phase-name { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: var(--crimson); }
+.phase-meta { font-size: 11px; color: var(--gray-light); }
+.phase-rest { font-size: 11px; color: var(--gold); font-weight: 600; }
+
+/* EXERCISE CARD */
+.exercise-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.exercise-header {
+  padding: 10px 14px;
+  background: var(--card2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.exercise-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  flex: 1;
+}
+.exercise-name.modified { color: var(--gold); }
+.superset-label {
+  font-size: 10px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+.superset-label span { color: var(--crimson-light); font-weight: 600; }
+.constraint-badge {
+  font-size: 9px;
+  background: var(--crimson-dark);
+  color: #FFB0B8;
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sets-reps {
+  font-size: 11px;
+  color: var(--gray-light);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ALTERNATE SELECTOR */
+.alt-select-row {
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  background: #161616;
+}
+.alt-label { font-size: 10px; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
+.alt-select {
+  flex: 1;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  min-width: 0;
+}
+.alt-select:focus { outline: none; border-color: var(--crimson); }
+.alt-select option { background: var(--card2); }
+
+/* SET LOG TABLE */
+.set-table { padding: 10px 14px; }
+.set-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr 1fr 32px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.set-row-header {
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.set-num {
+  font-size: 12px;
+  color: var(--gray);
+  font-weight: 600;
+  text-align: center;
+}
+.set-input {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  width: 100%;
+  text-align: center;
+}
+.set-input:focus { outline: none; border-color: var(--crimson); }
+.set-input::placeholder { color: var(--border); }
+.set-done-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--gray);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.set-done-btn.done { background: var(--green); border-color: var(--green); color: var(--white); }
+
+/* TIMER */
+.timer-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+.timer-display {
+  background: var(--crimson);
+  color: var(--white);
+  text-align: center;
+  padding: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: 0 -4px 20px rgba(192,28,44,0.5);
+}
+.timer-display.idle { background: var(--card); color: var(--gray); font-size: 13px; font-weight: 400; letter-spacing: 1px; }
+.timer-controls {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--dark);
+  border-top: 1px solid var(--border);
+  pointer-events: all;
+}
+.timer-btn {
+  flex: 1;
+  padding: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--gray-light);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.timer-btn:hover { border-color: var(--crimson); color: var(--white); }
+.timer-btn.active-btn { background: var(--crimson); border-color: var(--crimson); color: var(--white); }
+
+/* READINESS */
+.readiness-grid { display: grid; gap: 10px; }
+.readiness-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+.readiness-label {
+  font-size: 11px;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.readiness-label span { color: var(--crimson); font-size: 13px; font-weight: 700; }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.r-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  cursor: pointer;
+}
+.r-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--crimson);
+  cursor: pointer;
+}
+.slider-val { font-size: 14px; font-weight: 700; color: var(--white); min-width: 28px; text-align: right; }
+.readiness-score-display {
+  background: var(--card);
+  border: 2px solid var(--crimson);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.score-num { font-size: 48px; font-weight: 900; color: var(--crimson); line-height: 1; }
+.score-label { font-size: 12px; color: var(--gray); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+.score-status { font-size: 14px; font-weight: 700; margin-top: 6px; }
+
+/* BODY COMP */
+.bodycomp-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.form-group label {
+  display: block;
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.form-input {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-size: 13px;
+  padding: 8px;
+  border-radius: 3px;
+}
+.form-input:focus { outline: none; border-color: var(--crimson); }
+.btn-primary {
+  background: var(--crimson);
+  color: var(--white);
+  border: none;
+  padding: 10px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  width: 100%;
+}
+.btn-primary:hover { background: var(--crimson-light); }
+.btn-secondary {
+  background: transparent;
+  color: var(--gray-light);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-secondary:hover { border-color: var(--crimson); color: var(--white); }
+.entry-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.entry-table th {
+  text-align: left;
+  padding: 8px 6px;
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.entry-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--gray-light);
+}
+.entry-table td:first-child { color: var(--white); }
+.delete-btn {
+  background: none;
+  border: none;
+  color: var(--crimson);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+}
+
+/* CONDITIONING */
+.conditioning-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.cond-header {
+  padding: 10px 14px;
+  background: var(--card2);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.cond-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--white); }
+.cond-toggle { color: var(--gray); font-size: 14px; }
+.cond-body { padding: 10px 14px; display: none; }
+.cond-body.open { display: block; }
+.cond-workout {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--gray-light);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.cond-workout:hover { border-color: var(--crimson); color: var(--white); }
+.cond-workout.selected { border-color: var(--crimson); background: rgba(192,28,44,0.1); color: var(--white); }
+
+/* AB SECTION */
+.ab-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.ab-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--crimson);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.ab-group {
+  margin-bottom: 10px;
+}
+.ab-group-label {
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ab-dropdown {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.ab-dropdown:focus { outline: none; border-color: var(--crimson); }
+.ab-dropdown option { background: var(--card2); }
+.ab-sets-info {
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* SAVE WORKOUT */
+.save-bar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.save-status { font-size: 12px; color: var(--gray); }
+.save-status.saved { color: var(--green); }
+.save-status.unsaved { color: var(--orange); }
+
+/* ACTIVE RECOVERY */
+.recovery-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.recovery-header {
+  padding: 12px 14px;
+  background: var(--card2);
+  border-bottom: 1px solid var(--border);
+}
+.recovery-name { font-size: 13px; font-weight: 700; color: var(--white); }
+.recovery-desc { font-size: 11px; color: var(--gray); margin-top: 4px; }
+.recovery-options { padding: 10px 14px; }
+.recovery-option {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--gray-light);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.recovery-option:hover { border-color: var(--crimson); color: var(--white); }
+.recovery-option.selected { border-color: var(--crimson); background: rgba(192,28,44,0.1); color: var(--white); }
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin: 16px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* EXPORT */
+.export-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-top: 16px;
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+// =================== PROGRAM DATA ===================
+const PHASES = {
+  1: { name: 'VOLUME', color: '#C01C2C', rest: '60-75s between sets', desc: 'High volume, controlled form' },
+  2: { name: 'STRENGTH', color: '#8B0000', rest: '120-180s between sets', desc: 'Heavy weight, max effort' },
+  3: { name: 'HYPERTROPHY', color: '#A01020', rest: '45-60s between sets', desc: 'Moderate load, pump focus' }
+};
+
+const WEEK_PHASES = {1:1,2:2,3:3,4:1,5:2,6:3,7:1,8:2,9:3,10:1,11:2,12:3};
+
+const DAYS = [
+  { key: 'mon', label: 'MON', full: 'Monday', muscle: 'CHEST' },
+  { key: 'tue', label: 'TUE', full: 'Tuesday', muscle: 'BACK' },
+  { key: 'wed', label: 'WED', full: 'Wednesday', muscle: 'LEGS' },
+  { key: 'thu', label: 'THU', full: 'Thursday', muscle: 'SHOULDERS' },
+  { key: 'fri', label: 'FRI', full: 'Friday', muscle: 'ARMS' },
+  { key: 'sat', label: 'SAT', full: 'Saturday', muscle: 'REST' },
+  { key: 'sun', label: 'SUN', full: 'Sunday', muscle: 'ACTIVE RECOVERY' }
+];
+
+const AB_OPTIONS = {
+  stability: ['Front Plank (30-60s hold)', 'Side Plank Left (30-60s)', 'Side Plank Right (30-60s)', 'AB Wheel Rollout'],
+  upper: ['Sit-ups', 'Butterfly Sit-ups', 'Crunches', 'Cable Crunch'],
+  lower: ['Reverse Crunches', 'Hanging Leg Raises', '4-Count Flutter Kicks'],
+  obliques: ['Decline Russian Twist', 'Twisting Crunches', 'Heel Touches']
+};
+
+const CONDITIONING = [
+  { name: 'KETTLEBELL', workouts: ['AMRAP 8-12 min: 5 Pull-ups / 10 KB Snatches / 15 KB Figure 8s','1-2 Rounds: 50-40-30-20-10 KB Swings + 2-Count Flutter Kicks'] },
+  { name: 'SLEDGEHAMMER', workouts: ['2/1.5/1/0.5 min Overhead Strikes alternating with Step-ups','2-3 Rounds: 50-40-30-20-10 Alt. Strikes + Box Jumps'] },
+  { name: 'JUMP ROPE', workouts: ['3 min work / 30s rest — Repeat 3-4x','4 Rounds: 50 Mountain Climbers / 25 Push-ups / 1 min Plank / 2 min Jump Rope'] },
+  { name: 'SPRINTS', workouts: ['8-12x: 10 Squat Jumps + 50m Sprint + 50m Walk recovery','4-6 Rounds: 400m repeats, 1:2 work/rest ratio'] },
+  { name: 'ROWING', workouts: ['4-6 x 500m intervals, 1 min rest between','2000m for time'] },
+  { name: 'BOXING', workouts: ['3 min work / 1 min rest — Repeat 3-5x','30s work / 30s rest — Repeat 8-12x'] },
+  { name: 'BATTLE ROPES', workouts: ['45s work / 45s rest — Repeat 10-15x','8-12 Rounds: 15s Battle Ropes / 15s Air Squats / 30s rest'] },
+  { name: 'SLED', workouts: ['8-10 Sled Drag intervals: 15-30s effort / 60-90s walk','8-10 Sled Push intervals: 15-30s effort / 60-90s walk'] },
+  { name: 'ASSAULT BIKE', workouts: ['5 rounds: 1km Assault Bike / 20 Push-ups / 20 Sit-ups','Tabata x2: 10s work / 20s rest (8 min total)'] }
+];
+
+const ACTIVE_RECOVERY = [
+  { name: 'ZONE 2 CARDIO', desc: 'Run, Cycle, Row, Swim, or Hike at 60-75% effort. Conversational pace.', options: ['Beginner: 20-30 min','Intermediate: 45-60 min','Advanced: 60-90 min'] },
+  { name: 'TRIPLANAR CIRCUIT', desc: 'Pick 3 exercises. Perform each for set duration.', options: ['Beginner: 5 min each','Intermediate: 10 min each','Advanced: 15-20 min each'] },
+  { name: 'SWIMMING', desc: 'Continuous or sprint-based. Alternating strokes.', options: ['Continuous: 30-45 min alternating freestyle / breaststroke / combat sidestroke','Sprints: Warm-up 200m then intervals (6x50m / 4x100m)'] },
+  { name: 'RUCK', desc: 'Loaded pack. Fast pace, never run under load.', options: ['Beginner: 20-35 lbs, 30-60 min','Intermediate: 45 lbs, 60-90 min','Advanced: 70-100 lbs, 120+ min'] }
+];
+
+// =================== EXERCISES ===================
+function getExercises(muscle, week) {
+  const phase = WEEK_PHASES[week];
+  const isLatePhaseMuscle = week >= 7;
+
+  if (muscle === 'CHEST') {
+    if (phase === 1) return isLatePhaseMuscle ? CHEST_VOL_LATE : CHEST_VOL;
+    if (phase === 2) return CHEST_STR;
+    if (phase === 3) return isLatePhaseMuscle ? CHEST_HYP_LATE : CHEST_HYP;
+  }
+  if (muscle === 'BACK') {
+    if (phase === 1) return isLatePhaseMuscle ? BACK_VOL_LATE : BACK_VOL;
+    if (phase === 2) return BACK_STR;
+    if (phase === 3) return isLatePhaseMuscle ? BACK_HYP_LATE : BACK_HYP;
+  }
+  if (muscle === 'LEGS') {
+    if (phase === 1) return isLatePhaseMuscle ? LEGS_VOL_LATE : LEGS_VOL;
+    if (phase === 2) return LEGS_STR;
+    if (phase === 3) return isLatePhaseMuscle ? LEGS_HYP_LATE : LEGS_HYP;
+  }
+  if (muscle === 'SHOULDERS') {
+    if (phase === 1) return isLatePhaseMuscle ? SHLD_VOL_LATE : SHLD_VOL;
+    if (phase === 2) return SHLD_STR;
+    if (phase === 3) return isLatePhaseMuscle ? SHLD_HYP_LATE : SHLD_HYP;
+  }
+  if (muscle === 'ARMS') {
+    if (phase === 1) return isLatePhaseMuscle ? ARMS_VOL_LATE : ARMS_VOL;
+    if (phase === 2) return ARMS_STR;
+    if (phase === 3) return isLatePhaseMuscle ? ARMS_HYP_LATE : ARMS_HYP;
+  }
+  return [];
+}
+
+const CHEST_VOL = [
+  { id:'cv1', name:'Incline Barbell Bench Press', superset:'Push-ups to Failure', sets:'4-6', reps:'10', constraint:null,
+    alts:['Incline DB Bench Press','Incline Smith Machine Press','Incline Cable Press','Low-to-High Cable Fly','Incline Machine Press'] },
+  { id:'cv2', name:'Flat DB Flyes', superset:'Flat DB Bench Press', sets:'4-6', reps:'10',
+    alts:['Cable Fly (mid pulley)','Pec Deck Machine','Machine Fly','DB Pullover','Cable Crossover'] },
+  { id:'cv3', name:'2-Hand Landmine Press', superset:'Pike Push-ups to Failure', sets:'4-6', reps:'10',
+    alts:['Single-Arm Landmine Press','Seated Machine Press','Close-Grip Push-up','Cable Crossover (low)','Hex DB Floor Press'] }
+];
+const CHEST_VOL_LATE = [
+  { id:'cvl1', name:'Push-ups — 100 Total Reps*', superset:null, sets:'AMRAP', reps:'100 total', constraint:'Perform in as few sets as possible without reaching failure',
+    alts:['Machine Chest Press x100','DB Bench x100','Push-up Machine','Band Press x100','Cable Press x100'] },
+  { id:'cvl2', name:'Incline DB Flyes', superset:'Incline DB Bench Press', sets:'4-6', reps:'15',
+    alts:['Cable Fly (low)','Machine Fly','Pec Deck','DB Pullover','High-to-Low Cable'] },
+  { id:'cvl3', name:'Flat Barbell Bench', superset:'Hands-Raised Push-ups to Failure', sets:'4-6', reps:'15',
+    alts:['Flat DB Bench','Smith Machine Bench','Machine Press','Cable Fly','Weighted Push-ups'] },
+  { id:'cvl4', name:'2-Hand Landmine Press', superset:'Wide Dips to Failure', sets:'4-6', reps:'15',
+    alts:['Single-Arm Landmine','Seated Machine Press','DB Floor Press','Cable Press','Push-up Variation'] }
+];
+const CHEST_STR = [
+  { id:'cs1', name:'Flat Barbell Bench Press', superset:null, sets:'5', reps:'5',
+    alts:['Flat DB Bench (heavy)','Smith Machine Bench','Flat Machine Chest Press','Weighted Push-ups','Close-Grip Bench Press'] },
+  { id:'cs2', name:'Incline DB Bench Press (30°)', superset:null, sets:'3', reps:'6',
+    alts:['Incline Barbell Bench Press','Incline Smith Machine Press','Incline Machine Press','Incline Cable Press','Low-to-High Cable Fly'] },
+  { id:'cs3', name:'Decline Flyes', superset:null, sets:'5', reps:'10',
+    alts:['High-to-Low Cable Fly','Flat DB Fly','Pec Deck','Machine Fly','Cable Crossover (high)'] },
+  { id:'cs4', name:'Weighted Dips', superset:null, sets:'3', reps:'Max',
+    alts:['Bodyweight Dips','Assisted Dips Machine','Close-Grip Push-ups','Tricep Dips on Bench','Cable Pushdown'] }
+];
+const CHEST_HYP = [
+  { id:'ch1', name:'Incline DB Press (45°)', superset:null, sets:'3', reps:'15-20',
+    alts:['Incline Barbell Bench','Incline Smith Machine','Incline Machine Press','Low Cable Fly','Incline Cable Press'] },
+  { id:'ch2', name:'Flat Barbell Bench Press', superset:null, sets:'3', reps:'15-20',
+    alts:['Flat DB Bench','Smith Machine Bench','Machine Chest Press','Weighted Push-ups','Cable Fly'] },
+  { id:'ch3', name:'Kneeling Landmine Press', superset:null, sets:'3', reps:'15-20',
+    alts:['Seated Machine Press','Cable Press','DB Bench Press','Hex DB Press','Single-Arm Landmine'] },
+  { id:'ch4', name:'Push-ups (Push-up bars or Hex DBs)', superset:null, sets:'4', reps:'Max',
+    alts:['Deficit Push-ups','Ring Push-ups','Close-Grip Push-ups','Archer Push-ups','Machine Fly'] }
+];
+const CHEST_HYP_LATE = [
+  { id:'chl1', name:'Incline DB Press (45°)', superset:null, sets:'4', reps:'20-25',
+    alts:['Incline Barbell Bench','Incline Smith Machine','Incline Machine Press','Low Cable Fly','Incline Cable Press'] },
+  { id:'chl2', name:'Flat Barbell Bench Press', superset:null, sets:'4', reps:'20-25',
+    alts:['Flat DB Bench','Smith Machine Bench','Machine Chest Press','Weighted Push-ups','Cable Fly'] },
+  { id:'chl3', name:'Kneeling Landmine Press', superset:null, sets:'4', reps:'20-25',
+    alts:['Seated Machine Press','Cable Press','DB Bench Press','Hex DB Press','Single-Arm Landmine'] },
+  { id:'chl4', name:'Push-ups (Push-up bars or Hex DBs)', superset:null, sets:'4', reps:'Max',
+    alts:['Deficit Push-ups','Ring Push-ups','Close-Grip Push-ups','Archer Push-ups','Machine Fly'] }
+];
+
+const BACK_VOL = [
+  { id:'bv1', name:'Hex Bar Deadlift (RPE 6 CAP)', superset:null, sets:'4', reps:'12', rest:'120-180s', constraint:'SPINAL — RPE 6 MAX',
+    alts:['Rack Pull (knee height)','Romanian Deadlift (light)','Cable Pull-Through','Hip Thrust','Trap Bar Shrug'] },
+  { id:'bv2', name:'Wide-Grip Pull-ups', superset:null, sets:'As needed', reps:'30-50 total',
+    alts:['Lat Pulldown (wide)','Assisted Pull-ups','Cable Pullover','Neutral Grip Pull-ups','Band-Assisted Pull-ups'] },
+  { id:'bv3', name:'Wide Overhand Cable Row', superset:'Close Underhand Cable Row', sets:'4-6', reps:'10', constraint:'Subst. bent-over barbell row',
+    alts:['Chest-Supported DB Row','Machine Row (wide)','T-Bar Row (chest pad)','Seated Cable Row','Single-Arm Cable Row'] },
+  { id:'bv4', name:'Wide Lat Pulldown', superset:'Close Lat Pulldown', sets:'4-6', reps:'10',
+    alts:['Straight Arm Pulldown','Neutral Grip Pulldown','Single-Arm Pulldown','Underhand Lat Pulldown','Cable Pullover'] },
+  { id:'bv5', name:'Renegade Rows', superset:null, sets:'3', reps:'Max',
+    alts:['Single-Arm DB Row','Meadows Row','Chest-Supported Row','Inverted Row','TRX Row'] }
+];
+const BACK_VOL_LATE = [
+  { id:'bvl1', name:'Hex Bar Deadlift (RPE 6 CAP)', superset:null, sets:'4', reps:'12', rest:'120-180s', constraint:'SPINAL — RPE 6 MAX',
+    alts:['Rack Pull (knee height)','Romanian Deadlift (light)','Cable Pull-Through','Hip Thrust','Trap Bar Shrug'] },
+  { id:'bvl2', name:'Close-Grip Pull-ups', superset:null, sets:'As needed', reps:'30-70 total',
+    alts:['Neutral Grip Pull-ups','Chin-ups','Assisted Pull-ups','Underhand Lat Pulldown','Cable Pullover'] },
+  { id:'bvl3', name:'Wide Overhand Cable Row', superset:'Close Underhand Cable Row', sets:'4-6', reps:'15', constraint:'Subst. bent-over barbell row',
+    alts:['Chest-Supported Row','Machine Row','Seated Cable Row','T-Bar Row (chest pad)','Single-Arm Cable Row'] },
+  { id:'bvl4', name:'Wide Lat Pulldown', superset:'Close Lat Pulldown', sets:'4-6', reps:'15',
+    alts:['Straight Arm Pulldown','Neutral Grip Pulldown','Single-Arm Pulldown','Underhand Pulldown','Cable Pullover'] },
+  { id:'bvl5', name:'Renegade Rows', superset:null, sets:'4', reps:'Max',
+    alts:['Single-Arm DB Row','Inverted Row','Chest-Supported Row','TRX Row','Meadows Row'] }
+];
+const BACK_STR = [
+  { id:'bs1', name:'Chest-Supported DB Row (heavy)', superset:null, sets:'5', reps:'5', constraint:'Subst. bent-over barbell row',
+    alts:['T-Bar Row (chest pad)','Machine Row','Cable Row (heavy)','Seated Cable Row','Single-Arm DB Row'] },
+  { id:'bs2', name:'Hex Bar Deadlift (RPE 6 CAP)', superset:null, sets:'5', reps:'5', constraint:'SPINAL — RPE 6 MAX',
+    alts:['Rack Pull (knee height)','Romanian Deadlift (moderate)','Cable Pull-Through','Hip Thrust (loaded)','Good Morning (light)'] },
+  { id:'bs3', name:'One-Arm Dumbbell Row', superset:null, sets:'4', reps:'10',
+    alts:['Meadows Row','Single-Arm Cable Row','Chest-Supported Single Row','Landmine Row','Band Pull-Apart Row'] },
+  { id:'bs4', name:'Neutral Grip Pull-ups', superset:null, sets:'4', reps:'Max',
+    alts:['Lat Pulldown (neutral)','Assisted Pull-ups','Wide Pull-ups','Underhand Chin-ups','Cable Pullover'] }
+];
+const BACK_HYP = [
+  { id:'bh1', name:'T-Bar Row (chest pad)', superset:null, sets:'3', reps:'15-20',
+    alts:['Chest-Supported DB Row','Machine Row','Cable Row','Seated Row','Single-Arm Cable Row'] },
+  { id:'bh2', name:'Wide Lat Pulldown', superset:null, sets:'3', reps:'15-20',
+    alts:['Underhand Lat Pulldown','Neutral Grip Pulldown','Straight Arm Pulldown','Single-Arm Pulldown','Cable Pullover'] },
+  { id:'bh3', name:'One-Arm Dumbbell Row', superset:null, sets:'3', reps:'15-20',
+    alts:['Meadows Row','Single-Arm Cable Row','Landmine Row','Chest-Supported Row','TRX Row'] },
+  { id:'bh4', name:'Straight Arm Pulldowns', superset:null, sets:'3', reps:'15-20',
+    alts:['Cable Pullover','DB Pullover','Rope Pulldown','Band Pulldown','Reverse Grip Pulldown'] },
+  { id:'bh5', name:'Back Extensions', superset:null, sets:'3', reps:'15-20',
+    alts:['Hyperextensions (light)','Good Morning (light)','Cable Pull-Through','Hip Thrust','Reverse Hyper'] }
+];
+const BACK_HYP_LATE = [
+  { id:'bhl1', name:'T-Bar Row (chest pad)', superset:null, sets:'4', reps:'20-25',
+    alts:['Chest-Supported DB Row','Machine Row','Cable Row','Seated Row','Single-Arm Cable Row'] },
+  { id:'bhl2', name:'Wide Lat Pulldown', superset:null, sets:'4', reps:'20-25',
+    alts:['Underhand Lat Pulldown','Neutral Grip Pulldown','Straight Arm Pulldown','Single-Arm Pulldown','Cable Pullover'] },
+  { id:'bhl3', name:'One-Arm Dumbbell Row', superset:null, sets:'4', reps:'20-25',
+    alts:['Meadows Row','Single-Arm Cable Row','Landmine Row','Chest-Supported Row','TRX Row'] },
+  { id:'bhl4', name:'Straight Arm Pulldowns', superset:null, sets:'4', reps:'20-25',
+    alts:['Cable Pullover','DB Pullover','Rope Pulldown','Band Pulldown','Reverse Grip Pulldown'] },
+  { id:'bhl5', name:'Back Extensions', superset:null, sets:'4', reps:'20-25',
+    alts:['Hyperextensions (light)','Good Morning (light)','Cable Pull-Through','Hip Thrust','Reverse Hyper'] }
+];
+
+const LEGS_VOL = [
+  { id:'lv1', name:'Hack Squat Machine', superset:'DB Jump Squats', sets:'4-6', reps:'10', constraint:'Subst. barbell back squat',
+    alts:['Safety Bar Squat','Leg Press','DB Goblet Squat','Belt Squat','Smith Machine Squat'] },
+  { id:'lv2', name:'Leg Press', superset:'Wall-Sit to Failure', sets:'4-6', reps:'10',
+    alts:['Hack Squat','Belt Squat','DB Goblet Squat','Smith Machine Squat','Pendulum Squat'] },
+  { id:'lv3', name:'DB Romanian Deadlift', superset:null, sets:'4-6', reps:'12',
+    alts:['Cable RDL','Single-Leg RDL','Machine RDL','Hip Thrust','Lying Leg Curl'] },
+  { id:'lv4', name:'DB Walking Lunges', superset:null, sets:'4', reps:'12 each leg',
+    alts:['Reverse Lunges','Bulgarian Split Squat','Step-ups','DB Static Lunges','Smith Machine Lunges'] },
+  { id:'lv5', name:'Lying Leg Curl', superset:null, sets:'4', reps:'10',
+    alts:['Seated Leg Curl','Nordic Curl','Stability Ball Curl','Single-Leg Curl','Cable Leg Curl'] },
+  { id:'lv6', name:'Bulgarian Split Squat (BW)', superset:null, sets:'3', reps:'Max',
+    alts:['Weighted BSS','Rear-Foot Elevated Lunge','Step-ups','Pistol Squat','Single-Leg Press'] },
+  { id:'lv7', name:'Standing Calf Raise', superset:null, sets:'4', reps:'15',
+    alts:['Seated Calf Raise','Leg Press Calf Raise','Single-Leg Calf Raise','Smith Machine Calf','DB Calf Raise'] }
+];
+const LEGS_VOL_LATE = [
+  { id:'lvl1', name:'DB Goblet Squat / Front Squat', superset:'Loaded Jump Squats', sets:'4-6', reps:'15', constraint:'Use goblet or safety bar; avoid axial spinal load',
+    alts:['Safety Bar Front Squat','Hack Squat','Belt Squat','Smith Machine Squat','Pendulum Squat'] },
+  { id:'lvl2', name:'Leg Press', superset:'Wall-Sit to Failure', sets:'4-6', reps:'15',
+    alts:['Hack Squat','Belt Squat','DB Goblet Squat','Smith Machine Squat','Pendulum Squat'] },
+  { id:'lvl3', name:'DB Romanian Deadlift', superset:null, sets:'4-6', reps:'15',
+    alts:['Cable RDL','Single-Leg RDL','Hip Thrust','Lying Leg Curl','Machine RDL'] },
+  { id:'lvl4', name:'DB Walking Lunges', superset:null, sets:'4', reps:'15 each leg',
+    alts:['Reverse Lunges','Bulgarian Split Squat','Step-ups','Static Lunges','Smith Machine Lunges'] },
+  { id:'lvl5', name:'Lying Leg Curl', superset:null, sets:'4', reps:'15',
+    alts:['Seated Leg Curl','Nordic Curl','Single-Leg Curl','Stability Ball Curl','Cable Leg Curl'] },
+  { id:'lvl6', name:'Bulgarian Split Squat (BW)', superset:null, sets:'3', reps:'Max',
+    alts:['Weighted BSS','Rear-Foot Elevated Lunge','Step-ups','Pistol Squat','Single-Leg Press'] },
+  { id:'lvl7', name:'Seated Calf Raise', superset:null, sets:'4', reps:'15',
+    alts:['Standing Calf Raise','Leg Press Calf Raise','Single-Leg Calf Raise','Smith Machine Calf','DB Calf Raise'] }
+];
+const LEGS_STR = [
+  { id:'ls1', name:'Safety Bar Squat', superset:null, sets:'5', reps:'5', constraint:'Subst. barbell back squat',
+    alts:['Hack Squat Machine','Belt Squat','Leg Press (heavy)','DB Goblet Squat','Smith Machine Squat'] },
+  { id:'ls2', name:'Barbell Romanian Deadlift', superset:null, sets:'5', reps:'8',
+    alts:['DB RDL','Cable RDL','Single-Leg RDL','Hip Thrust (heavy)','Lying Leg Curl'] },
+  { id:'ls3', name:'DB Reverse Lunges', superset:null, sets:'3', reps:'5 each leg', constraint:'Subst. barbell lunges',
+    alts:['Walking Lunges','Step-ups (weighted)','Bulgarian Split Squat','Smith Machine Lunges','Barbell Lunges'] },
+  { id:'ls4', name:'Lying Leg Curl', superset:null, sets:'3', reps:'8',
+    alts:['Seated Leg Curl','Nordic Curl','Single-Leg Curl','Stability Ball Curl','Cable Leg Curl'] },
+  { id:'ls5', name:'Seated Calf Raise', superset:null, sets:'3', reps:'12',
+    alts:['Standing Calf Raise','Leg Press Calf Raise','Single-Leg Calf Raise','Smith Machine Calf','DB Calf Raise'] }
+];
+const LEGS_HYP = [
+  { id:'lh1', name:'DB Goblet Squat', superset:null, sets:'3', reps:'15-20', constraint:'Subst. barbell front squat',
+    alts:['Safety Bar Front Squat','Hack Squat','Leg Press','Belt Squat','Smith Machine Squat'] },
+  { id:'lh2', name:'DB Walking Lunges', superset:null, sets:'3', reps:'15-20 each leg',
+    alts:['Reverse Lunges','Bulgarian Split Squat','Step-ups','Smith Machine Lunges','Cable Lunges'] },
+  { id:'lh3', name:'Single Leg Extensions', superset:null, sets:'3', reps:'15-20 each leg',
+    alts:['Bilateral Leg Extension','Terminal Knee Extension','Wall Sit','Step-up','DB Squat'] },
+  { id:'lh4', name:'Single-Leg Romanian Deadlift', superset:null, sets:'3', reps:'15-20',
+    alts:['DB RDL','Cable RDL','Hip Thrust','Lying Leg Curl','Nordic Curl'] },
+  { id:'lh5', name:'Lying Leg Curl', superset:null, sets:'3', reps:'15-20',
+    alts:['Seated Leg Curl','Nordic Curl','Stability Ball Curl','Single-Leg Curl','Cable Leg Curl'] },
+  { id:'lh6', name:'Standing Calf Raise', superset:null, sets:'3', reps:'15-20',
+    alts:['Seated Calf Raise','Leg Press Calf Raise','Single-Leg Calf Raise','Smith Machine Calf','DB Calf Raise'] }
+];
+const LEGS_HYP_LATE = [
+  { id:'lhl1', name:'DB Goblet Squat', superset:null, sets:'4', reps:'20-25', constraint:'Subst. barbell front squat',
+    alts:['Safety Bar Front Squat','Hack Squat','Leg Press','Belt Squat','Smith Machine Squat'] },
+  { id:'lhl2', name:'DB Walking Lunges', superset:null, sets:'4', reps:'20-25 each leg',
+    alts:['Reverse Lunges','Bulgarian Split Squat','Step-ups','Smith Machine Lunges','Cable Lunges'] },
+  { id:'lhl3', name:'Single Leg Extensions', superset:null, sets:'4', reps:'15-20 each leg',
+    alts:['Bilateral Leg Extension','Terminal Knee Extension','Wall Sit','Step-up','DB Squat'] },
+  { id:'lhl4', name:'Single-Leg Romanian Deadlift', superset:null, sets:'4', reps:'15-20',
+    alts:['DB RDL','Cable RDL','Hip Thrust','Lying Leg Curl','Nordic Curl'] },
+  { id:'lhl5', name:'Lying Leg Curl', superset:null, sets:'4', reps:'15-20',
+    alts:['Seated Leg Curl','Nordic Curl','Stability Ball Curl','Single-Leg Curl','Cable Leg Curl'] },
+  { id:'lhl6', name:'Standing Calf Raise', superset:null, sets:'4', reps:'20-25',
+    alts:['Seated Calf Raise','Leg Press Calf Raise','Single-Leg Calf Raise','Smith Machine Calf','DB Calf Raise'] }
+];
+
+const SHLD_VOL = [
+  { id:'sv1', name:'Seated DB Overhead Press', superset:'Rear Lateral Raises', sets:'4-6', reps:'10', constraint:'Subst. standing barbell OHP',
+    alts:['Machine Shoulder Press','Cable Shoulder Press','Arnold Press','Smith Machine Seated Press','Landmine Press'] },
+  { id:'sv2', name:'Side Lateral Raises', superset:'Plate Front Raises', sets:'4-6', reps:'10',
+    alts:['Cable Lateral Raises','Machine Lateral Raise','DB Front Raise','Cable Front Raise','Leaning Cable Lateral'] },
+  { id:'sv3', name:'DB Upright Row', superset:'DB Shrugs', sets:'4-6', reps:'10 / 15',
+    alts:['Cable Upright Row','Wide-Grip Upright Row','Face Pull','Barbell Shrug','Trap Bar Shrug'] },
+  { id:'sv4', name:'Seated DB Press (burnout)', superset:null, sets:'4', reps:'20', constraint:'Subst. barbell OHP',
+    alts:['Machine Press','Cable Press','Arnold Press','Smith Machine Press','Push Press (light)'] }
+];
+const SHLD_VOL_LATE = [
+  { id:'svl1', name:'Seated DB Overhead Press', superset:'Seated DB Power Cleans', sets:'4-6', reps:'15', constraint:'Subst. standing barbell OHP',
+    alts:['Machine Shoulder Press','Arnold Press','Cable Shoulder Press','Smith Machine Press','Landmine Press'] },
+  { id:'svl2', name:'Side Lateral Raises (1+1/3)', superset:'Plate Front Raises', sets:'4-6', reps:'15',
+    alts:['Cable Lateral Raise','Machine Lateral','Leaning Cable Lateral','Band Lateral Raise','DB Front Raise'] },
+  { id:'svl3', name:'DB Upright Row', superset:'DB Shrugs', sets:'4-6', reps:'15',
+    alts:['Cable Upright Row','Rope Face Pull','Trap Bar Shrug','Barbell Upright Row','Cable Shrug'] },
+  { id:'svl4', name:'Rope Face Pulls', superset:null, sets:'4', reps:'20',
+    alts:['Band Face Pull','Rear Delt Fly','Reverse Pec Deck','Underhand Face Pull','Prone Y-Raise'] }
+];
+const SHLD_STR = [
+  { id:'ss1', name:'Seated DB Overhead Press', superset:null, sets:'5', reps:'5', constraint:'Subst. barbell OHP',
+    alts:['Machine Shoulder Press','Smith Machine Seated Press','Arnold Press (heavy)','Cable Shoulder Press','Landmine Press'] },
+  { id:'ss2', name:'Barbell Shrugs (3s pause)', superset:null, sets:'5', reps:'8',
+    alts:['DB Shrugs','Trap Bar Shrug','Cable Shrug','Smith Machine Shrug','Farmer Carry'] },
+  { id:'ss3', name:'Face Pulls', superset:null, sets:'5', reps:'8',
+    alts:['Underhand Cable Face Pull','Band Face Pull','Rear Delt Fly','Reverse Pec Deck','Prone Y-Raise'] },
+  { id:'ss4', name:'Side Lateral Raises', superset:'Plate Front Raise', sets:'4', reps:'8',
+    alts:['Cable Lateral Raise','Machine Lateral Raise','Leaning Cable Lateral','DB Front Raise','Cable Front Raise'] }
+];
+const SHLD_HYP = [
+  { id:'sh1', name:'DB Arnold Press', superset:null, sets:'3', reps:'15-20',
+    alts:['Machine Shoulder Press','Seated DB Press','Cable Shoulder Press','Smith Machine Press','Landmine Press'] },
+  { id:'sh2', name:'DB Upright Row', superset:null, sets:'3', reps:'15-20',
+    alts:['Cable Upright Row','Wide-Grip Upright Row','Face Pull','Barbell Upright Row','Rope Face Pull'] },
+  { id:'sh3', name:'Seated Side Lateral Raise', superset:'Rear Lateral Raises', sets:'3', reps:'15-20',
+    alts:['Cable Lateral Raise','Machine Lateral','Leaning Cable Lateral','Band Lateral Raise','Prone Y-Raise'] },
+  { id:'sh4', name:'DB Shrugs', superset:'Plate Front Raise to Overhead', sets:'3', reps:'15-20',
+    alts:['Barbell Shrug','Trap Bar Shrug','Cable Shrug','Smith Machine Shrug','Farmer Carry'] }
+];
+const SHLD_HYP_LATE = [
+  { id:'shl1', name:'DB Arnold Press', superset:null, sets:'4', reps:'20-25',
+    alts:['Machine Shoulder Press','Seated DB Press','Cable Shoulder Press','Smith Machine Press','Landmine Press'] },
+  { id:'shl2', name:'DB Upright Row', superset:null, sets:'4', reps:'20-25',
+    alts:['Cable Upright Row','Wide-Grip Upright Row','Face Pull','Barbell Upright Row','Rope Face Pull'] },
+  { id:'shl3', name:'Seated Side Lateral Raise', superset:'Rear Lateral Raises', sets:'4', reps:'15-20',
+    alts:['Cable Lateral Raise','Machine Lateral','Leaning Cable Lateral','Band Lateral Raise','Prone Y-Raise'] },
+  { id:'shl4', name:'DB Shrugs', superset:'Plate Front Raise to Overhead', sets:'4', reps:'15-20',
+    alts:['Barbell Shrug','Trap Bar Shrug','Cable Shrug','Smith Machine Shrug','Farmer Carry'] }
+];
+
+const ARMS_VOL = [
+  { id:'av1', name:'Barbell Curls', superset:'Close-Grip Push-ups to Failure', sets:'4-6', reps:'10',
+    alts:['EZ Bar Curls','DB Curls','Cable Curls','Preacher Curl','Scott Curl'] },
+  { id:'av2', name:'Hammer Curls', superset:'35-45lb Plate Hold', sets:'4-6', reps:'10',
+    alts:['Cross-Body Hammer Curl','Cable Hammer Curl','Rope Cable Curl','Neutral DB Curl','Band Hammer Curl'] },
+  { id:'av3', name:'Seated DB Curls', superset:'Bench Dips', sets:'4-6', reps:'10',
+    alts:['Incline DB Curl','Concentration Curl','Cable Curl','Preacher DB Curl','Spider Curl'] },
+  { id:'av4', name:'Straight Bar Pushdowns', superset:'Cable Curls', sets:'4-6', reps:'10',
+    alts:['Rope Pushdown','V-Bar Pushdown','Reverse Grip Pushdown','Single-Arm Pushdown','Band Pushdown'] }
+];
+const ARMS_VOL_LATE = [
+  { id:'avl1', name:'Barbell Curls (Wide Grip)', superset:'Close-Grip Push-ups to Failure', sets:'4-6', reps:'15',
+    alts:['EZ Bar Curls','DB Curls','Cable Curls','Preacher Curl','Scott Curl'] },
+  { id:'avl2', name:'Hammer Curls', superset:'Bent-Arm Plate Hold to Failure', sets:'4-6', reps:'15',
+    alts:['Cross-Body Hammer Curl','Cable Hammer Curl','Rope Cable Curl','Neutral DB Curl','Band Hammer Curl'] },
+  { id:'avl3', name:'Seated DB Curls', superset:'Lying DB Tricep Extension', sets:'4-6', reps:'15',
+    alts:['Incline DB Curl','Concentration Curl','Cable Curl','Preacher DB Curl','Spider Curl'] },
+  { id:'avl4', name:'Rope Tricep Pushdowns', superset:'Rope Cable Curls', sets:'4-6', reps:'15',
+    alts:['Straight Bar Pushdown','V-Bar Pushdown','Reverse Grip Pushdown','Single-Arm Pushdown','Band Pushdown'] }
+];
+const ARMS_STR = [
+  { id:'as1', name:'Weighted Dips', superset:null, sets:'5', reps:'5',
+    alts:['Close-Grip Bench Press','Tricep Machine Press','Skull Crushers','Cable Overhead Extension','Bodyweight Dips'] },
+  { id:'as2', name:'Barbell Curls', superset:null, sets:'5', reps:'5',
+    alts:['EZ Bar Curls','DB Curls','Cable Curls','Preacher Curl','Scott Curl'] },
+  { id:'as3', name:'Close-Grip Bench Press', superset:null, sets:'3', reps:'5',
+    alts:['Weighted Dips','Skull Crushers','Machine Tricep Press','Diamond Push-ups','Cable Overhead Extension'] },
+  { id:'as4', name:'DB Hammer Curls', superset:null, sets:'3', reps:'5 each arm',
+    alts:['Cross-Body Hammer Curl','Cable Hammer Curl','Rope Cable Curl','Neutral Grip DB Curl','EZ Bar Curl'] },
+  { id:'as5', name:'Feet-Elevated Close Push-ups', superset:'Close-Grip Chin-ups', sets:'3', reps:'Max',
+    alts:['Diamond Push-ups','Ring Push-ups','Weighted Push-ups','TRX Push-ups','Close Grip Machine Press'] }
+];
+const ARMS_HYP = [
+  { id:'ah1', name:'Barbell Curl 21s', superset:null, sets:'3', reps:'21',
+    alts:['EZ Bar 21s','DB Curl 21s','Cable 21s','Preacher 21s','Machine Curl 21s'] },
+  { id:'ah2', name:'Bench Dips', superset:null, sets:'3', reps:'15-20',
+    alts:['Weighted Bench Dips','Tricep Dips','Close-Grip Push-ups','Rope Pushdown','Cable Overhead Extension'] },
+  { id:'ah3', name:'Incline DB Curls (both arms)', superset:null, sets:'3', reps:'15-20',
+    alts:['Seated DB Curls','Cable Curl (incline bench)','Spider Curl','Concentration Curl','Preacher Curl'] },
+  { id:'ah4', name:'Rope Tricep Pushdowns', superset:null, sets:'3', reps:'15-20',
+    alts:['Straight Bar Pushdown','V-Bar Pushdown','Single-Arm Pushdown','Overhead Cable Extension','Band Pushdown'] },
+  { id:'ah5', name:'Reverse Curls', superset:null, sets:'3', reps:'15-20',
+    alts:['Reverse EZ Bar Curl','Reverse Cable Curl','Hammer Curl','Pronated DB Curl','Wrist Roller'] },
+  { id:'ah6', name:'Dips', superset:null, sets:'3', reps:'Max',
+    alts:['Weighted Dips','Assisted Dips','Close-Grip Push-ups','Tricep Machine','Skull Crushers'] }
+];
+const ARMS_HYP_LATE = [
+  { id:'ahl1', name:'Barbell Curl 21s', superset:null, sets:'4', reps:'21',
+    alts:['EZ Bar 21s','DB Curl 21s','Cable 21s','Preacher 21s','Machine Curl 21s'] },
+  { id:'ahl2', name:'Close-Grip Bench Press', superset:null, sets:'4', reps:'20-25',
+    alts:['Weighted Dips','Skull Crushers','Machine Tricep Press','Diamond Push-ups','Cable Overhead Extension'] },
+  { id:'ahl3', name:'Incline DB Curls (both arms)', superset:null, sets:'4', reps:'20-25',
+    alts:['Seated DB Curls','Cable Curl','Spider Curl','Concentration Curl','Preacher Curl'] },
+  { id:'ahl4', name:'Rope Tricep Pushdowns', superset:null, sets:'4', reps:'20-25',
+    alts:['Straight Bar Pushdown','V-Bar Pushdown','Single-Arm Pushdown','Overhead Cable Extension','Band Pushdown'] },
+  { id:'ahl5', name:'Reverse Curls', superset:null, sets:'4', reps:'20-25',
+    alts:['Reverse EZ Bar Curl','Reverse Cable Curl','Hammer Curl','Pronated DB Curl','Wrist Roller'] },
+  { id:'ahl6', name:'Tricep Dips', superset:null, sets:'4', reps:'Max',
+    alts:['Weighted Dips','Assisted Dips','Close-Grip Push-ups','Tricep Machine','Skull Crushers'] }
+];
+
+// =================== STATE ===================
+let state = {
+  week: 1,
+  tab: 'mon',
+  timerSeconds: 0,
+  timerRunning: false,
+  timerInterval: null,
+  timerExpanded: false,
+  // workout data: { weekKey: { dayKey: { sets: [{weight,reps,done}], altSelections: {exId: altName}, abSelections: {group: name}, conditioningSelection: {idx,workoutIdx}, saved: bool } } }
+  workoutData: {},
+  // readiness: { weekKey: { metrics: {...} } }
+  readinessData: {},
+  // body comp entries
+  bodyCompEntries: [],
+  // active recovery selections
+  recoveryData: {}
+};
+
+// =================== STORAGE ===================
+function loadState() {
+  try {
+    const saved = localStorage.getItem('htk_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state.workoutData = parsed.workoutData || {};
+      state.readinessData = parsed.readinessData || {};
+      state.bodyCompEntries = parsed.bodyCompEntries || [];
+      state.recoveryData = parsed.recoveryData || {};
+      state.week = parsed.week || 1;
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('htk_state', JSON.stringify({
+      workoutData: state.workoutData,
+      readinessData: state.readinessData,
+      bodyCompEntries: state.bodyCompEntries,
+      recoveryData: state.recoveryData,
+      week: state.week
+    }));
+  } catch(e) {}
+}
+
+function getWorkoutData(week, day) {
+  const k = `w${week}_${day}`;
+  if (!state.workoutData[k]) state.workoutData[k] = { sets: {}, alts: {}, abs: {}, cond: null, saved: false };
+  return state.workoutData[k];
+}
+
+function getReadinessData(week) {
+  const k = `w${week}`;
+  if (!state.readinessData[k]) state.readinessData[k] = { sleep:5, soreness:5, stress:5, motivation:5, hrv:5, bodyBattery:5, mood:5 };
+  return state.readinessData[k];
+}
+
+// =================== TIMER ===================
+function startTimer(seconds) {
+  clearInterval(state.timerInterval);
+  state.timerSeconds = seconds;
+  state.timerRunning = true;
+  state.timerExpanded = true;
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      state.timerSeconds = 0;
+    }
+    renderTimer();
+  }, 1000);
+  renderTimer();
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  renderTimer();
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function renderTimer() {
+  const display = document.getElementById('timer-display');
+  const controls = document.getElementById('timer-controls');
+  if (!display) return;
+  if (state.timerSeconds > 0 || state.timerRunning) {
+    display.className = 'timer-display';
+    display.textContent = formatTime(state.timerSeconds);
+  } else {
+    display.className = 'timer-display idle';
+    display.textContent = 'TAP TO START REST TIMER';
+  }
+}
+
+// =================== READINESS SCORE ===================
+function calcReadiness(metrics) {
+  const vals = Object.values(metrics);
+  const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+  const score = Math.round((avg / 10) * 100);
+  return score;
+}
+
+function readinessStatus(score) {
+  if (score >= 80) return { label: 'READY TO TRAIN', color: '#16A34A' };
+  if (score >= 60) return { label: 'TRAIN WITH CAUTION', color: '#CA8A04' };
+  if (score >= 40) return { label: 'MODIFIED SESSION', color: '#EA580C' };
+  return { label: 'CONSIDER REST', color: '#C01C2C' };
+}
+
+// =================== EXPORT ===================
+function exportCSV() {
+  let rows = ['Date,Week,Day,Exercise,Set,Weight,Reps,Done'];
+  Object.entries(state.workoutData).forEach(([key, data]) => {
+    const [wPart, day] = key.split('_');
+    const week = wPart.replace('w','');
+    Object.entries(data.sets || {}).forEach(([exKey, sets]) => {
+      (sets || []).forEach((set, idx) => {
+        rows.push(`${new Date().toLocaleDateString()},${week},${day},${exKey},${idx+1},${set.weight||''},${set.reps||''},${set.done||false}`);
+      });
+    });
+  });
+
+  let bcRows = ['\nDate,Weight(lb),BodyFat%,Notes'];
+  state.bodyCompEntries.forEach(e => {
+    bcRows.push(`${e.date},${e.weight||''},${e.bf||''},${e.notes||''}`);
+  });
+
+  const csv = rows.join('\n') + '\n' + bcRows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `HTK_Tactical_Monster_Week${state.week}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+}
+
+// =================== RENDER FUNCTIONS ===================
+function renderWeekSelector() {
+  const phaseColors = {1:'vol', 2:'str', 3:'hyt'};
+  let dots = '';
+  for (let w = 1; w <= 12; w++) {
+    const ph = WEEK_PHASES[w];
+    const cls = phaseColors[ph];
+    dots += `<div class="week-dot ${cls} ${state.week===w?'active':''}" onclick="selectWeek(${w})">${w}</div>`;
+  }
+  const el = document.getElementById('week-selector');
+  if (el) el.innerHTML = dots;
+  
+  const badge = document.getElementById('phase-badge');
+  if (badge) {
+    const phase = PHASES[WEEK_PHASES[state.week]];
+    badge.textContent = `WK${state.week} — ${phase.name}`;
+    badge.style.background = phase.color;
+  }
+}
+
+function renderNavTabs() {
+  const tabs = [
+    { key:'readiness', label:'READINESS' },
+    { key:'mon', label:'MON CHEST' },
+    { key:'tue', label:'TUE BACK' },
+    { key:'wed', label:'WED LEGS' },
+    { key:'thu', label:'THU SHOULDERS' },
+    { key:'fri', label:'FRI ARMS' },
+    { key:'sat', label:'SAT REST' },
+    { key:'sun', label:'SUN RECOVERY' },
+    { key:'bodycomp', label:'BODY COMP' },
+    { key:'tracker', label:'TRACKER' }
+  ];
+  const nav = document.getElementById('nav-bar');
+  if (!nav) return;
+  nav.innerHTML = tabs.map(t => 
+    `<div class="nav-tab ${state.tab===t.key?'active':''}" onclick="selectTab('${t.key}')">${t.label}</div>`
+  ).join('');
+}
+
+function renderMain() {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+  
+  if (state.tab === 'readiness') { renderReadiness(main); return; }
+  if (state.tab === 'bodycomp') { renderBodyComp(main); return; }
+  if (state.tab === 'tracker') { renderTracker(main); return; }
+  if (state.tab === 'sat') { renderRest(main); return; }
+  if (state.tab === 'sun') { renderActiveRecovery(main); return; }
+  
+  const dayInfo = DAYS.find(d => d.key === state.tab);
+  if (!dayInfo || dayInfo.muscle === 'REST' || dayInfo.muscle === 'ACTIVE RECOVERY') return;
+  
+  renderWorkoutDay(main, dayInfo);
+}
+
+function renderPhaseBanner() {
+  const phase = PHASES[WEEK_PHASES[state.week]];
+  return `<div class="phase-banner">
+    <div>
+      <div class="phase-name">${phase.name}</div>
+      <div class="phase-meta">${phase.desc}</div>
+    </div>
+    <div class="phase-rest">⏱ ${phase.rest}</div>
+  </div>`;
+}
+
+function renderWorkoutDay(main, dayInfo) {
+  const exercises = getExercises(dayInfo.muscle, state.week);
+  const wd = getWorkoutData(state.week, dayInfo.key);
+  const phase = PHASES[WEEK_PHASES[state.week]];
+  
+  let html = renderPhaseBanner();
+  
+  // Save bar
+  html += `<div class="save-bar">
+    <div class="save-status ${wd.saved ? 'saved' : 'unsaved'}">${wd.saved ? '✓ Workout Saved' : '● Unsaved changes'}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" onclick="saveWorkout()">Save Workout</button>
+      <button class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>`;
+  
+  html += `<div class="section-title">${dayInfo.muscle} — WEEK ${state.week}</div>`;
+  
+  exercises.forEach((ex, idx) => {
+    const altKey = `${dayInfo.key}_${ex.id}`;
+    const selectedAlt = wd.alts[altKey] || null;
+    const displayName = selectedAlt || ex.name;
+    const isModified = !!selectedAlt;
+    
+    // Determine num sets for logging
+    const numSets = ex.sets === 'AMRAP' || ex.sets === 'As needed' ? 4 : 
+                    (ex.sets.includes('-') ? parseInt(ex.sets.split('-')[1]) : parseInt(ex.sets));
+    
+    if (!wd.sets[altKey]) {
+      wd.sets[altKey] = Array.from({length: numSets}, () => ({weight:'', reps:'', done: false}));
+    }
+    
+    let setRows = '';
+    if (wd.sets[altKey]) {
+      setRows += `<div class="set-row set-row-header"><div></div><div>WEIGHT</div><div>REPS</div><div>TARGET</div><div></div></div>`;
+      wd.sets[altKey].forEach((set, si) => {
+        setRows += `<div class="set-row">
+          <div class="set-num">S${si+1}</div>
+          <input class="set-input" type="number" placeholder="lb" value="${set.weight}" 
+            oninput="updateSet('${altKey}',${si},'weight',this.value)">
+          <input class="set-input" type="number" placeholder="reps" value="${set.reps}"
+            oninput="updateSet('${altKey}',${si},'reps',this.value)">
+          <div class="set-input" style="font-size:11px;color:var(--gray);display:flex;align-items:center;justify-content:center;">${ex.reps}</div>
+          <button class="set-done-btn ${set.done?'done':''}" onclick="toggleSetDone('${altKey}',${si})">✓</button>
+        </div>`;
+      });
+    }
+    
+    html += `<div class="exercise-card">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-name ${isModified?'modified':''}">${displayName}</div>
+          ${ex.superset ? `<div class="superset-label">Superset w/ <span>${ex.superset}</span></div>` : ''}
+          ${ex.constraint ? `<div style="margin-top:4px"><span class="constraint-badge">${ex.constraint}</span></div>` : ''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="sets-reps">${ex.sets} × ${ex.reps}</div>
+          <div style="font-size:10px;color:var(--gray);margin-top:2px">⏱ ${phase.rest.split(' ')[0]}</div>
+        </div>
+      </div>
+      <div class="alt-select-row">
+        <span class="alt-label">Exercise:</span>
+        <select class="alt-select" onchange="selectAlt('${altKey}','${dayInfo.key}',this.value)">
+          <option value="">${ex.name}</option>
+          ${ex.alts.map(a => `<option value="${a}" ${selectedAlt===a?'selected':''}>${a}</option>`).join('')}
+        </select>
+      </div>
+      <div class="set-table">
+        ${setRows}
+        <button class="btn-secondary" style="margin-top:8px;width:auto;padding:6px 12px;font-size:10px" 
+          onclick="startTimer(${phase === PHASES[2] ? 150 : phase === PHASES[1] ? 67 : 52})">⏱ Start Rest Timer</button>
+      </div>
+    </div>`;
+  });
+  
+  // AB SECTION
+  html += renderAbSection(dayInfo.key);
+  
+  // CONDITIONING SECTION  
+  html += renderConditioningSection(dayInfo.key);
+  
+  main.innerHTML = html;
+}
+
+function renderAbSection(dayKey) {
+  const wd = getWorkoutData(state.week, dayKey);
+  let html = `<div class="ab-section">
+    <div class="ab-title">ABS — Choose 1 per category</div>
+    <div class="ab-sets-info">3 sets × 20-40 reps per exercise</div>`;
+  
+  const groups = [
+    { key: 'stability', label: 'Stability', opts: AB_OPTIONS.stability },
+    { key: 'upper', label: 'Upper Abs', opts: AB_OPTIONS.upper },
+    { key: 'lower', label: 'Lower Abs', opts: AB_OPTIONS.lower },
+    { key: 'obliques', label: 'Obliques', opts: AB_OPTIONS.obliques }
+  ];
+  
+  groups.forEach(g => {
+    const selected = wd.abs[g.key] || '';
+    html += `<div class="ab-group">
+      <div class="ab-group-label">${g.label}</div>
+      <select class="ab-dropdown" onchange="selectAb('${dayKey}','${g.key}',this.value)">
+        <option value="">— Select exercise —</option>
+        ${g.opts.map(o => `<option value="${o}" ${selected===o?'selected':''}>${o}</option>`).join('')}
+      </select>
+    </div>`;
+  });
+  
+  html += `</div>`;
+  return html;
+}
+
+function renderConditioningSection(dayKey) {
+  const wd = getWorkoutData(state.week, dayKey);
+  let html = `<div class="section-title">CONDITIONING (Optional)</div>`;
+  
+  CONDITIONING.forEach((cond, ci) => {
+    const isOpen = false;
+    html += `<div class="conditioning-section">
+      <div class="cond-header" onclick="toggleCond(this)">
+        <div class="cond-title">${cond.name}</div>
+        <div class="cond-toggle">▼</div>
+      </div>
+      <div class="cond-body">
+        ${cond.workouts.map((w, wi) => {
+          const isSel = wd.cond && wd.cond.ci===ci && wd.cond.wi===wi;
+          return `<div class="cond-workout ${isSel?'selected':''}" onclick="selectCond('${dayKey}',${ci},${wi},this)">${w}</div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  
+  return html;
+}
+
+function renderRest(main) {
+  main.innerHTML = `<div style="text-align:center;padding:40px 20px">
+    <div style="font-size:40px;margin-bottom:16px">🔒</div>
+    <div style="font-size:20px;font-weight:900;color:var(--crimson);letter-spacing:2px;margin-bottom:8px">FAMILY DAY</div>
+    <div style="font-size:13px;color:var(--gray)">Saturday is locked rest. Be present.<br>No conditioning. No training.</div>
+    <div style="margin-top:24px;font-size:11px;color:var(--border);letter-spacing:1px;text-transform:uppercase">Recovery happens here.</div>
+  </div>`;
+}
+
+function renderActiveRecovery(main) {
+  let html = `<div class="section-title">ACTIVE RECOVERY — SUNDAY</div>
+  <div style="font-size:12px;color:var(--gray);margin-bottom:14px">1-2 sessions. Rest days only. Choose what fits today.</div>`;
+  
+  ACTIVE_RECOVERY.forEach((rec, ri) => {
+    const sel = state.recoveryData[`w${state.week}_sun`] || {};
+    html += `<div class="recovery-card">
+      <div class="recovery-header">
+        <div class="recovery-name">${rec.name}</div>
+        <div class="recovery-desc">${rec.desc}</div>
+      </div>
+      <div class="recovery-options">
+        ${rec.options.map((opt, oi) => {
+          const isSel = sel.ri===ri && sel.oi===oi;
+          return `<div class="recovery-option ${isSel?'selected':''}" onclick="selectRecovery(${ri},${oi},this)">${opt}</div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  
+  html += renderConditioningSection('sun');
+  main.innerHTML = html;
+}
+
+function renderReadiness(main) {
+  const rd = getReadinessData(state.week);
+  const score = calcReadiness(rd);
+  const status = readinessStatus(score);
+  
+  const metrics = [
+    { key: 'sleep', label: 'Sleep Quality', sub: 'How well did you sleep?' },
+    { key: 'soreness', label: 'Muscle Soreness', sub: 'Soreness level (10 = no soreness)' },
+    { key: 'stress', label: 'Stress Level', sub: 'Mental stress (10 = no stress)' },
+    { key: 'motivation', label: 'Motivation', sub: 'Drive to train' },
+    { key: 'hrv', label: 'HRV / Garmin Status', sub: 'Garmin readiness or HRV score (relative)' },
+    { key: 'bodyBattery', label: 'Body Battery', sub: 'Garmin Body Battery level' },
+    { key: 'mood', label: 'Overall Mood', sub: 'General wellbeing' }
+  ];
+  
+  let html = `<div class="readiness-score-display">
+    <div class="score-num">${score}</div>
+    <div class="score-label">Readiness Score — Week ${state.week}</div>
+    <div class="score-status" style="color:${status.color}">${status.label}</div>
+  </div>
+  <div class="readiness-grid">`;
+  
+  metrics.forEach(m => {
+    const val = rd[m.key];
+    html += `<div class="readiness-item">
+      <div class="readiness-label">${m.label} <span>${val}/10</span></div>
+      <div style="font-size:10px;color:var(--gray);margin-bottom:6px">${m.sub}</div>
+      <div class="slider-row">
+        <input type="range" class="r-slider" min="1" max="10" value="${val}"
+          oninput="updateReadiness('${m.key}',this.value)">
+        <div class="slider-val">${val}</div>
+      </div>
+    </div>`;
+  });
+  
+  html += `</div>`;
+  main.innerHTML = html;
+}
+
+function renderBodyComp(main) {
+  let html = `<div class="section-title">BODY COMPOSITION TRACKER</div>
+  <div class="bodycomp-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Body Weight (lb)</label>
+        <input class="form-input" type="number" id="bc-weight" placeholder="e.g. 185">
+      </div>
+      <div class="form-group">
+        <label>Body Fat %</label>
+        <input class="form-input" type="number" id="bc-bf" placeholder="e.g. 15.2">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Neck (in)</label>
+        <input class="form-input" type="number" id="bc-neck" placeholder="">
+      </div>
+      <div class="form-group">
+        <label>Chest (in)</label>
+        <input class="form-input" type="number" id="bc-chest" placeholder="">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Waist (in)</label>
+        <input class="form-input" type="number" id="bc-waist" placeholder="">
+      </div>
+      <div class="form-group">
+        <label>Bicep (in)</label>
+        <input class="form-input" type="number" id="bc-bicep" placeholder="">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Thigh (in)</label>
+        <input class="form-input" type="number" id="bc-thigh" placeholder="">
+      </div>
+      <div class="form-group">
+        <label>Week</label>
+        <input class="form-input" type="number" id="bc-weeknum" value="${state.week}" min="1" max="12">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Notes</label>
+      <input class="form-input" type="text" id="bc-notes" placeholder="Optional notes">
+    </div>
+    <button class="btn-primary" onclick="addBodyCompEntry()">Log Entry</button>
+  </div>`;
+  
+  if (state.bodyCompEntries.length > 0) {
+    html += `<div class="section-title">HISTORY</div>
+    <div style="overflow-x:auto">
+    <table class="entry-table">
+      <thead><tr>
+        <th>Date</th><th>Wk</th><th>Weight</th><th>BF%</th><th>Waist</th><th>Notes</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${state.bodyCompEntries.slice().reverse().map((e, idx) => {
+          const realIdx = state.bodyCompEntries.length - 1 - idx;
+          return `<tr>
+            <td>${e.date}</td>
+            <td>${e.week||''}</td>
+            <td>${e.weight?e.weight+'lb':''}</td>
+            <td>${e.bf?e.bf+'%':''}</td>
+            <td>${e.waist?e.waist+'"':''}</td>
+            <td>${e.notes||''}</td>
+            <td><button class="delete-btn" onclick="deleteBodyComp(${realIdx})">×</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+  }
+  
+  html += `<div class="export-section">
+    <div style="font-size:11px;color:var(--gray);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase">Export All Data</div>
+    <button class="btn-primary" onclick="exportCSV()">Export to CSV</button>
+  </div>`;
+  
+  main.innerHTML = html;
+}
+
+function renderTracker(main) {
+  let html = `<div class="section-title">WORKOUT TRACKER — WEEK ${state.week}</div>`;
+  
+  const workoutDays = DAYS.filter(d => d.muscle !== 'REST' && d.muscle !== 'ACTIVE RECOVERY');
+  workoutDays.forEach(day => {
+    const wd = getWorkoutData(state.week, day.key);
+    const exList = getExercises(day.muscle, state.week);
+    const completedSets = Object.values(wd.sets || {}).flat().filter(s => s.done).length;
+    const totalSets = Object.values(wd.sets || {}).flat().length;
+    
+    html += `<div class="exercise-card" style="margin-bottom:10px">
+      <div class="exercise-header" style="cursor:pointer" onclick="selectTab('${day.key}')">
+        <div>
+          <div class="exercise-name">${day.full} — ${day.muscle}</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:2px">${exList.length} exercises · ${completedSets}/${totalSets} sets done</div>
+        </div>
+        <div style="text-align:right">
+          ${wd.saved ? '<div style="font-size:11px;color:var(--green);font-weight:700">✓ SAVED</div>' : '<div style="font-size:11px;color:var(--gray)">Not saved</div>'}
+          <div style="font-size:20px;color:var(--crimson);margin-top:4px">→</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  
+  main.innerHTML = html;
+}
+
+// =================== EVENT HANDLERS ===================
+function selectWeek(w) {
+  state.week = w;
+  saveState();
+  renderWeekSelector();
+  renderMain();
+}
+
+function selectTab(t) {
+  state.tab = t;
+  renderNavTabs();
+  renderMain();
+}
+
+function updateSet(exKey, setIdx, field, value) {
+  const day = state.tab;
+  const wd = getWorkoutData(state.week, day);
+  if (!wd.sets[exKey]) return;
+  wd.sets[exKey][setIdx][field] = value;
+  wd.saved = false;
+  saveState();
+  document.querySelectorAll('.save-status').forEach(el => {
+    el.textContent = '● Unsaved changes';
+    el.className = 'save-status unsaved';
+  });
+}
+
+function toggleSetDone(exKey, setIdx) {
+  const day = state.tab;
+  const wd = getWorkoutData(state.week, day);
+  if (!wd.sets[exKey]) return;
+  wd.sets[exKey][setIdx].done = !wd.sets[exKey][setIdx].done;
+  wd.saved = false;
+  saveState();
+  renderMain();
+}
+
+function selectAlt(altKey, dayKey, value) {
+  const wd = getWorkoutData(state.week, dayKey);
+  if (value) {
+    wd.alts[altKey] = value;
+  } else {
+    delete wd.alts[altKey];
+  }
+  saveState();
+}
+
+function selectAb(dayKey, group, value) {
+  const wd = getWorkoutData(state.week, dayKey);
+  wd.abs[group] = value;
+  saveState();
+}
+
+function selectCond(dayKey, ci, wi, el) {
+  const wd = getWorkoutData(state.week, dayKey);
+  wd.cond = { ci, wi };
+  saveState();
+  el.closest('.cond-body').querySelectorAll('.cond-workout').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectRecovery(ri, oi, el) {
+  const key = `w${state.week}_sun`;
+  state.recoveryData[key] = { ri, oi };
+  saveState();
+  el.closest('.recovery-options').querySelectorAll('.recovery-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleCond(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.cond-toggle');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    toggle.textContent = '▼';
+  } else {
+    body.classList.add('open');
+    toggle.textContent = '▲';
+  }
+}
+
+function saveWorkout() {
+  const wd = getWorkoutData(state.week, state.tab);
+  wd.saved = true;
+  saveState();
+  renderMain();
+}
+
+function updateReadiness(key, value) {
+  const rd = getReadinessData(state.week);
+  rd[key] = parseInt(value);
+  saveState();
+  // Update just the display without full re-render
+  const score = calcReadiness(rd);
+  const status = readinessStatus(score);
+  const scoreEl = document.querySelector('.score-num');
+  const statusEl = document.querySelector('.score-status');
+  if (scoreEl) scoreEl.textContent = score;
+  if (statusEl) { statusEl.textContent = status.label; statusEl.style.color = status.color; }
+  // update slider labels
+  const sliders = document.querySelectorAll('.r-slider');
+  sliders.forEach(sl => {
+    const container = sl.closest('.readiness-item');
+    if (!container) return;
+    const valEl = container.querySelector('.slider-val');
+    const labelEl = container.querySelector('.readiness-label span');
+    if (valEl) valEl.textContent = sl.value;
+    if (labelEl) labelEl.textContent = sl.value + '/10';
+  });
+}
+
+function addBodyCompEntry() {
+  const entry = {
+    date: new Date().toLocaleDateString(),
+    week: document.getElementById('bc-weeknum')?.value || state.week,
+    weight: document.getElementById('bc-weight')?.value,
+    bf: document.getElementById('bc-bf')?.value,
+    neck: document.getElementById('bc-neck')?.value,
+    chest: document.getElementById('bc-chest')?.value,
+    waist: document.getElementById('bc-waist')?.value,
+    bicep: document.getElementById('bc-bicep')?.value,
+    thigh: document.getElementById('bc-thigh')?.value,
+    notes: document.getElementById('bc-notes')?.value
+  };
+  state.bodyCompEntries.push(entry);
+  saveState();
+  renderMain();
+}
+
+function deleteBodyComp(idx) {
+  state.bodyCompEntries.splice(idx, 1);
+  saveState();
+  renderMain();
+}
+
+// =================== INIT ===================
+function init() {
+  loadState();
+  
+  // Build DOM
+  document.getElementById('root').innerHTML = `
+    <div class="app-header">
+      <div class="header-top">
+        <div class="app-title">HTK <span>TACTICAL MONSTER</span></div>
+        <div id="phase-badge" class="phase-badge">WK1 — VOLUME</div>
+      </div>
+      <div class="week-row">
+        <span class="week-label">WEEK</span>
+        <div id="week-selector"></div>
+      </div>
+    </div>
+    <div id="nav-bar" class="nav-bar"></div>
+    <div class="main" id="main-content"></div>
+    <div class="timer-bar">
+      <div id="timer-controls" class="timer-controls">
+        <button class="timer-btn" onclick="startTimer(52)">45s</button>
+        <button class="timer-btn" onclick="startTimer(67)">60s</button>
+        <button class="timer-btn" onclick="startTimer(90)">90s</button>
+        <button class="timer-btn" onclick="startTimer(120)">2 min</button>
+        <button class="timer-btn" onclick="startTimer(150)">2:30</button>
+        <button class="timer-btn" onclick="startTimer(180)">3 min</button>
+        <button class="timer-btn active-btn" onclick="stopTimer()">STOP</button>
+      </div>
+      <div id="timer-display" class="timer-display idle" onclick="startTimer(90)">TAP TO START REST TIMER</div>
+    </div>
+  `;
+  
+  renderWeekSelector();
+  renderNavTabs();
+  renderMain();
+  renderTimer();
+}
+
+init();
+</script>
+</body>
+</html>
